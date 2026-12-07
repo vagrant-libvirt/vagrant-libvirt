@@ -87,7 +87,7 @@ jobs:
           driver-opts: image=moby/buildkit:master
       -
         name: Cache Docker layers
-        uses: actions/cache@v3
+        uses: actions/cache@v6
         with:
           path: /tmp/.buildx-cache
           key: ${{ runner.os }}-buildx-${{ github.sha }}
