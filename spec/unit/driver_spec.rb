@@ -336,6 +336,32 @@ describe VagrantPlugins::ProviderLibvirt::Driver do
       expect(subject.host_devices).to eq(['lo', 'eth0', 'eth1', 'virbr0'])
     end
 
+    context 'when ip link fails' do
+      it 'should fall back to libvirt devices on non-zero exit' do
+        expect(Vagrant::Util::Subprocess).to receive(:execute)
+          .and_return(Vagrant::Util::Subprocess::Result.new(exit_code=255, stdout='', stderr="Option \"-j\" is unknown\n"))
+        expect(logger).to receive(:warn).with(/failed with exit code 255: Option "-j" is unknown/)
+
+        expect(subject.host_devices).to eq(['eth0', 'virbr0'])
+      end
+
+      it 'should fall back to libvirt devices on unparsable output' do
+        expect(Vagrant::Util::Subprocess).to receive(:execute)
+          .and_return(Vagrant::Util::Subprocess::Result.new(exit_code=0, stdout='1: lo: <LOOPBACK,UP>', stderr=''))
+        expect(logger).to receive(:warn).with(/Unable to list host devices/)
+
+        expect(subject.host_devices).to eq(['eth0', 'virbr0'])
+      end
+
+      it 'should fall back to libvirt devices when ip is unavailable' do
+        expect(Vagrant::Util::Subprocess).to receive(:execute)
+          .and_raise(Vagrant::Errors::CommandUnavailable.new(file: 'ip'))
+        expect(logger).to receive(:warn).with(/Unable to list host devices/)
+
+        expect(subject.host_devices).to eq(['eth0', 'virbr0'])
+      end
+    end
+
     context 'when libvirt is remote' do
       let(:vagrantfile_providerconfig) do
         <<-EOF
