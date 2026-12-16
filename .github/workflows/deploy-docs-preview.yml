@@ -79,7 +79,7 @@ jobs:
 
       - name: Leave a comment after deployment
         if: env.action == 'deploy' && env.deployment_status == 'success'
-        uses: marocchino/sticky-pull-request-comment@v2
+        uses: marocchino/sticky-pull-request-comment@v4
         with:
           number: ${{ env.pr }}
           header: pr-preview
@@ -105,7 +105,7 @@ jobs:
 
       - name: Leave a comment after removal
         if: env.action == 'remove' && env.deployment_status == 'success'
-        uses: marocchino/sticky-pull-request-comment@v2
+        uses: marocchino/sticky-pull-request-comment@v4
         with:
           number: ${{ env.pr }}
           header: pr-preview
