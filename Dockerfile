@@ -1,5 +1,5 @@
 # syntax = docker/dockerfile:1.0-experimental
-ARG VAGRANT_VERSION=2.3.0
+ARG VAGRANT_VERSION=2.4.9
 
 
 FROM ubuntu:jammy as base
@@ -59,7 +59,7 @@ RUN rake build
 
 RUN find /opt/vagrant/embedded/ -type f | grep -v /opt/vagrant/embedded/plugins.json > /files-to-delete.txt
 
-RUN /opt/vagrant/embedded/bin/gem install --install-dir /opt/vagrant/embedded/gems/${VAGRANT_VERSION} ./pkg/vagrant-libvirt*.gem
+RUN /opt/vagrant/embedded/bin/gem install --install-dir /opt/vagrant/embedded/gems ./pkg/vagrant-libvirt*.gem
 
 RUN echo -n '{\n\
     "version": "1",\n\
