@@ -227,12 +227,6 @@ module VagrantPlugins
           end
           ip_cmd = cmd + %W(ip -j link show)
 
-<<<<<<< HEAD
-          result = Vagrant::Util::Subprocess.execute(*ip_cmd)
-          raise Errors::FogLibvirtConnectionError unless result.exit_code == 0
-
-          info = JSON.parse(result.stdout)
-
           libvirt_interfaces = begin
             connection.client.list_all_interfaces.map { |iface| iface.name }
           rescue Libvirt::Error => e
@@ -244,13 +238,8 @@ module VagrantPlugins
           end
 
           (
-            info.map { |iface| iface['ifname'] } +
-            libvirt_interfaces +
-=======
-          (
             system_devices(ip_cmd) +
-            connection.client.list_all_interfaces.map { |iface| iface.name } +
->>>>>>> origin/main
+            libvirt_interfaces +
             list_all_networks.map { |net| net.bridge_name }
           ).uniq.reject(&:empty?)
         end

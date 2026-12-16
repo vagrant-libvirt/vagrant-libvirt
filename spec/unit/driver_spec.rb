@@ -334,7 +334,6 @@ describe VagrantPlugins::ProviderLibvirt::Driver do
       expect(subject.host_devices).to eq(['lo', 'eth0', 'eth1', 'virbr0'])
     end
 
-<<<<<<< HEAD
     context 'when the libvirt interface driver is unavailable' do
       let(:libvirt_interfaces) {
         raise Libvirt::RetrieveError, 'this function is not supported by the connection driver: virConnectListAllInterfaces'
@@ -342,7 +341,9 @@ describe VagrantPlugins::ProviderLibvirt::Driver do
 
       it 'should ignore the interfaces reported by libvirt' do
         expect(subject.host_devices).to eq(['lo', 'eth0', 'eth1', 'virbr0'])
-=======
+      end
+    end
+
     context 'when ip link fails' do
       it 'should fall back to libvirt devices on non-zero exit' do
         expect(Vagrant::Util::Subprocess).to receive(:execute)
@@ -366,7 +367,6 @@ describe VagrantPlugins::ProviderLibvirt::Driver do
         expect(logger).to receive(:warn).with(/Unable to list host devices/)
 
         expect(subject.host_devices).to eq(['eth0', 'virbr0'])
->>>>>>> origin/main
       end
     end
 
