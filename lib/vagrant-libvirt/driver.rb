@@ -227,6 +227,7 @@ module VagrantPlugins
           end
           ip_cmd = cmd + %W(ip -j link show)
 
+<<<<<<< HEAD
           result = Vagrant::Util::Subprocess.execute(*ip_cmd)
           raise Errors::FogLibvirtConnectionError unless result.exit_code == 0
 
@@ -245,9 +246,33 @@ module VagrantPlugins
           (
             info.map { |iface| iface['ifname'] } +
             libvirt_interfaces +
+=======
+          (
+            system_devices(ip_cmd) +
+            connection.client.list_all_interfaces.map { |iface| iface.name } +
+>>>>>>> origin/main
             list_all_networks.map { |net| net.bridge_name }
           ).uniq.reject(&:empty?)
         end
+      end
+
+      # Best effort query of the host's network devices via 'ip -j link show'.
+      # Failure is not fatal, e.g. 'ip' may be missing or lack JSON support
+      # (such as iproute2mac on macOS), in which case only the devices known
+      # to libvirt are used.
+      def system_devices(ip_cmd)
+        result = Vagrant::Util::Subprocess.execute(*ip_cmd)
+        if result.exit_code != 0
+          @logger.warn("'#{ip_cmd.join(' ')}' failed with exit code #{result.exit_code}: #{result.stderr.strip}; " \
+                       'falling back to devices known to libvirt')
+          return []
+        end
+
+        JSON.parse(result.stdout).map { |iface| iface['ifname'] }.compact
+      rescue JSON::ParserError, Vagrant::Errors::CommandUnavailable, SystemCallError => e
+        @logger.warn("Unable to list host devices using '#{ip_cmd.join(' ')}': #{e.message}; " \
+                     'falling back to devices known to libvirt')
+        []
       end
 
       def attach_device(xml)
