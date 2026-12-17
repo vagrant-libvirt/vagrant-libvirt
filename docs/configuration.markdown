@@ -191,7 +191,8 @@ end
 * `video_type` - Sets the graphics card type exposed to the guest.  Defaults to
   "cirrus".  [Possible
   values](http://libvirt.org/formatdomain.html#video-devices) are "vga",
-  "cirrus", "vmvga", "xen", "vbox", or "qxl".
+  "cirrus", "vmvga", "xen", "vbox", "qxl", or "none". When set to "none" no
+  video device is added and the other `video_*` settings are ignored.
 * `video_vram` - Used by some graphics card types to vary the amount of RAM
   dedicated to video.  Defaults to 16384.
 * `video_accel3d` - Set to `true` to enable 3D acceleration. Defaults to
