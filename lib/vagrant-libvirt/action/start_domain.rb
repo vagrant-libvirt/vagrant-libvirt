@@ -417,6 +417,17 @@ module VagrantPlugins
             @logger.debug "deleting video elements as config.graphics_type is none"
             descr_changed = true
             video.parent.delete_element(video)
+          elsif !video.nil? && config.video_type == 'none'
+            # libvirt discards everything but the model type when the type is none, so only
+            # send that, otherwise the result will always differ from what was requested.
+            video_model = REXML::XPath.first(video, 'model')
+            if video.elements.size != 1 || video_model.nil? || video_model.attributes.length != 1 ||
+               video_model.attributes['type'] != 'none' || video_model.has_elements?
+              @logger.debug "video updated to type 'none', removing all other video settings"
+              descr_changed = true
+              video.elements.delete_all('*')
+              video.add_element('model', 'type' => 'none')
+            end
           else
             video_model = REXML::XPath.first(xml_descr, '/domain/devices/video/model')
             if video_model.nil?
