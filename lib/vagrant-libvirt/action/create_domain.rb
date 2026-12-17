@@ -293,8 +293,10 @@ module VagrantPlugins
             env[:ui].info(" -- Graphics Password: #{@graphics_passwd.nil? ? 'Not defined' : 'Defined'}")
           end
           env[:ui].info(" -- Video Type:        #{@video_type}")
-          env[:ui].info(" -- Video VRAM:        #{@video_vram}")
-          env[:ui].info(" -- Video 3D accel:    #{@video_accel3d}")
+          if @video_type != 'none'
+            env[:ui].info(" -- Video VRAM:        #{@video_vram}")
+            env[:ui].info(" -- Video 3D accel:    #{@video_accel3d}")
+          end
           env[:ui].info(" -- Sound Type:        #{@sound_type}") if @sound_type
           env[:ui].info(" -- Keymap:            #{@keymap}")
           env[:ui].info(" -- TPM Backend:       #{@tpm_type}")

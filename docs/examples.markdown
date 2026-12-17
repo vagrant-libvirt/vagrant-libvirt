@@ -239,6 +239,14 @@ Difference between NFS and 9p is explained
 For 9p shares, a `mount: false` option allows to define synced folders without
 mounting them at boot.
 
+The default access mode is `passthrough`, where the file operations on the
+host are performed with the credentials of the user in the guest. That requires
+the qemu process to run as root, which it does not on most distributions, so
+that writing to the share fails with `Operation not permitted`. Against an
+unprivileged qemu use `accessmode: "squash"`, which ignores the ownership the
+guest asks for, or `accessmode: "mapped"`, which keeps it in extended
+attributes of the file on the host.
+
 Example for `accessmode: "squash"` with 9p:
 
 ``` ruby
@@ -254,6 +262,15 @@ Vagrant.configure("2") do |config|
   config.vm.synced_folder "./", "/vagrant", type: "9p", disabled: false, accessmode: "mapped", mount: false
 end
 ```
+
+Mounted 9p shares are also written to `/etc/fstab` of the guest, so that they
+survive a reboot of the guest, e.g. one triggered by a provisioner. They are
+mounted with `nofail` to ensure that a share which is no longer configured
+cannot block the guest from booting. Set `config.vm.allow_fstab_modification =
+false` to leave `/etc/fstab` alone, in which case the shares are only mounted
+for as long as the guest keeps running. A share defined with `mount: false` is
+written with `noauto`, so that it stays available to mount by hand without
+being mounted at boot.
 
 Further documentation on using 9p can be found in [kernel
 docs](https://www.kernel.org/doc/Documentation/filesystems/9p.txt) and in
@@ -312,6 +329,25 @@ Vagrant.configure("2") do |config|
   config.vm.synced_folder "./", "/vagrant", type: "virtiofs"
 end
 ```
+
+Mounted virtiofs shares are also written to `/etc/fstab` of the guest, so that
+they survive a reboot of the guest, e.g. one triggered by a provisioner. They
+are mounted with `nofail` to ensure that a share which is no longer configured
+cannot block the guest from booting. Set `config.vm.allow_fstab_modification =
+false` to leave `/etc/fstab` alone, in which case the shares are only mounted
+for as long as the guest keeps running.
+
+Extended attributes (`xattr`) are not enabled by default by virtiofsd. They can
+be turned on (or explicitly off) per synced folder with the `xattr` option:
+
+``` ruby
+Vagrant.configure("2") do |config|
+  config.vm.synced_folder "./", "/vagrant", type: "virtiofs", xattr: true
+end
+```
+
+When the option is not given, the attribute is omitted from the domain XML and
+libvirt applies its own default.
 
 Further documentation on using virtiofs can be found in [official
 HowTo](https://virtio-fs.gitlab.io/index.html#howto) and in [Libvirt
@@ -540,8 +576,9 @@ Don't forget that you'll need an UEFI base box.
 ## Libvirt communication channels
 
 For certain functionality to be available within a guest, a private
-communication channel must be established with the host. Two notable examples
-of this are the QEMU guest agent, and the Spice/QXL graphics type.
+communication channel must be established with the host. Three notable examples
+of this are the QEMU guest agent, the Spice/QXL graphics type, and Spice folder
+sharing.
 
 Below is a simple example which exposes a virtio serial channel to the guest.
 Note: in a multi-VM environment, the channel would be created for all VMs.
@@ -561,6 +598,17 @@ card.
 vagrant.configure(2) do |config|
   config.vm.provider :libvirt do |libvirt|
     libvirt.channel :type => 'spicevmc', :target_name => 'com.redhat.spice.0', :target_type => 'virtio'
+  end
+end
+```
+
+Below is a sample configuration for setting up a spiceport channel for use with
+Spice folder sharing.
+
+```ruby
+vagrant.configure(2) do |config|
+  config.vm.provider :libvirt do |libvirt|
+    libvirt.channel :type => 'spiceport', :target_name => 'org.spice-space.webdav.0', :source_channel => 'org.spice-space.webdav.0', :target_type => 'virtio'
   end
 end
 ```

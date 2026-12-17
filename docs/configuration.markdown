@@ -191,7 +191,8 @@ end
 * `video_type` - Sets the graphics card type exposed to the guest.  Defaults to
   "cirrus".  [Possible
   values](http://libvirt.org/formatdomain.html#video-devices) are "vga",
-  "cirrus", "vmvga", "xen", "vbox", or "qxl".
+  "cirrus", "vmvga", "xen", "vbox", "qxl", or "none". When set to "none" no
+  video device is added and the other `video_*` settings are ignored.
 * `video_vram` - Used by some graphics card types to vary the amount of RAM
   dedicated to video.  Defaults to 16384.
 * `video_accel3d` - Set to `true` to enable 3D acceleration. Defaults to
@@ -431,7 +432,7 @@ There is a way to pass specific options for Libvirt provider when using
 starts with `libvirt__` string. Here is a list of those options:
 
 * `:libvirt__network_name` - Name of Libvirt network to connect to. By default,
-  network 'default' is used.
+  network 'vagrant-private-dhcp' is used.
 * `:libvirt__netmask` - Used only together with `:ip` option. Default is
   '255.255.255.0'.
 * `:libvirt__network_address` - Used only when `:type` is set to `dhcp`. Only `/24` subnet is supported. Default is `172.28.128.0`.

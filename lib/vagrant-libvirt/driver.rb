@@ -32,14 +32,9 @@ module VagrantPlugins
         config = @machine.provider_config
         uri = config.uri
 
-        # Setup command for retrieving IP address for newly created machine
-        # with some MAC address. Get it from dnsmasq leases table
-        ip_command = %q( awk "/$mac/ {print \$1}" /proc/net/arp )
-
         conn_attr = {
           provider: 'libvirt',
           libvirt_uri: uri,
-          libvirt_ip_command: ip_command,
         }
         conn_attr[:libvirt_username] = config.username if config.username
         conn_attr[:libvirt_password] = config.password if config.password
@@ -227,17 +222,41 @@ module VagrantPlugins
           end
           ip_cmd = cmd + %W(ip -j link show)
 
-          result = Vagrant::Util::Subprocess.execute(*ip_cmd)
-          raise Errors::FogLibvirtConnectionError unless result.exit_code == 0
-
-          info = JSON.parse(result.stdout)
+          libvirt_interfaces = begin
+            connection.client.list_all_interfaces.map { |iface| iface.name }
+          rescue Libvirt::Error => e
+            # the interface driver is optional and is not available for qemu session
+            # connections, on macOS, or on hosts where it is simply not installed, so
+            # fall back to the devices reported by the system and by the networks.
+            @logger.debug "Ignoring host interfaces reported by libvirt: #{e}"
+            []
+          end
 
           (
-            info.map { |iface| iface['ifname'] } +
-            connection.client.list_all_interfaces.map { |iface| iface.name } +
+            system_devices(ip_cmd) +
+            libvirt_interfaces +
             list_all_networks.map { |net| net.bridge_name }
           ).uniq.reject(&:empty?)
         end
+      end
+
+      # Best effort query of the host's network devices via 'ip -j link show'.
+      # Failure is not fatal, e.g. 'ip' may be missing or lack JSON support
+      # (such as iproute2mac on macOS), in which case only the devices known
+      # to libvirt are used.
+      def system_devices(ip_cmd)
+        result = Vagrant::Util::Subprocess.execute(*ip_cmd)
+        if result.exit_code != 0
+          @logger.warn("'#{ip_cmd.join(' ')}' failed with exit code #{result.exit_code}: #{result.stderr.strip}; " \
+                       'falling back to devices known to libvirt')
+          return []
+        end
+
+        JSON.parse(result.stdout).map { |iface| iface['ifname'] }.compact
+      rescue JSON::ParserError, Vagrant::Errors::CommandUnavailable, SystemCallError => e
+        @logger.warn("Unable to list host devices using '#{ip_cmd.join(' ')}': #{e.message}; " \
+                     'falling back to devices known to libvirt')
+        []
       end
 
       def attach_device(xml)
