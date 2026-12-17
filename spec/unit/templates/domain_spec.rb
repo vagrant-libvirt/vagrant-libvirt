@@ -159,6 +159,20 @@ describe 'templates/domain' do
     end
   end
 
+  context 'when video_type is none' do
+    before do
+      domain.video_type = 'none'
+      domain.video_accel3d = true
+    end
+
+    it 'should only set the video model type' do
+      domain.finalize!
+
+      video = REXML::XPath.match(REXML::Document.new(domain.to_xml('domain')), '/domain/devices/video/*')
+      expect(video.map(&:to_s)).to eq(["<model type='none'/>"])
+    end
+  end
+
   context 'when cpu mode is set' do
     context 'to host-passthrough' do
       before do

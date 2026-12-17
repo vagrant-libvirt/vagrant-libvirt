@@ -496,6 +496,46 @@ describe VagrantPlugins::ProviderLibvirt::Action::StartDomain do
       end
     end
 
+    context 'when video_type is none' do
+      let(:vagrantfile_providerconfig) do
+        <<-EOF
+        libvirt.video_type = "none"
+        EOF
+      end
+      let(:updated_domain_xml) { domain_xml.gsub(/<video>.*<\/video>/m, "<video>\n      <model type='none'/>\n    </video>") }
+
+      before do
+        expect(ui).to_not receive(:warn)
+        expect(libvirt_domain).to receive(:autostart=)
+        expect(domain).to receive(:start)
+      end
+
+      # existing.xml additionally has the attributes and address that libvirt adds
+      ['default.xml', 'existing.xml'].each do |file|
+        context "with #{file}" do
+          let(:test_file) { file }
+
+          it 'should remove all other video settings' do
+            expect(connection).to receive(:define_domain) do |xml|
+              video = REXML::XPath.match(REXML::Document.new(xml), '/domain/devices/video/*')
+              expect(video.map(&:to_s)).to eq(["<model type='none'/>"])
+              libvirt_domain
+            end
+            expect(libvirt_domain).to receive(:xml_desc).and_return(domain_xml, updated_domain_xml)
+
+            expect(subject.call(env)).to be_nil
+          end
+        end
+      end
+
+      it 'should not update the domain when already set' do
+        allow(libvirt_domain).to receive(:xml_desc).and_return(updated_domain_xml)
+        expect(connection).to_not receive(:define_domain)
+
+        expect(subject.call(env)).to be_nil
+      end
+    end
+
     context 'nvram' do
       context 'when being added to existing' do
         let(:vagrantfile_providerconfig) do

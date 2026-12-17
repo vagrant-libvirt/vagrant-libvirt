@@ -285,9 +285,13 @@
       <gl enable='yes'/>
     </graphics><% end -%>
     <video>
+<%- if @video_type == 'none' -%>
+      <model type='none'/>
+<%- else -%>
       <model type='<%= @video_type %>' vram='<%= @video_vram %>' heads='1'<% if not @video_accel3d %>/><% else %>>
         <acceleration accel3d='yes'/>
-      </model><% end -%>
+      </model><% end %>
+<%- end -%>
     </video>
     <%#End Video -%>
 <%- end -%>

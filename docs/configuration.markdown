@@ -191,7 +191,8 @@ end
 * `video_type` - Sets the graphics card type exposed to the guest.  Defaults to
   "cirrus".  [Possible
   values](http://libvirt.org/formatdomain.html#video-devices) are "vga",
-  "cirrus", "vmvga", "xen", "vbox", or "qxl".
+  "cirrus", "vmvga", "xen", "vbox", "qxl", or "none". When set to "none" no
+  video device is added and the other `video_*` settings are ignored.
 * `video_vram` - Used by some graphics card types to vary the amount of RAM
   dedicated to video.  Defaults to 16384.
 * `video_accel3d` - Set to `true` to enable 3D acceleration. Defaults to
@@ -445,6 +446,7 @@ starts with `libvirt__` string. Here is a list of those options:
   address in range (after network name and gateway).
 * `:libvirt__dhcp_stop` - Last address given out via DHCP.  Default is last
   possible address in range (before broadcast address).
+* `:libvirt__dhcp_default_lease_time` - default DHCP lease time for addresses in the network
 * `:libvirt__dhcp_bootp_file` - The file to be used for the boot image.  Used
   only when dhcp is enabled.
 * `:libvirt__dhcp_bootp_server` - The server that runs the DHCP server.  Used
