@@ -32,13 +32,13 @@ jobs:
       -
         name: Checkout
         if: ${{ ! startsWith(github.event_name, 'pull_request') }}
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
       -
         if: startsWith(github.event_name, 'pull_request')
         name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
           ref: ${{ github.event.pull_request.head.sha }}
@@ -67,13 +67,13 @@ jobs:
       -
         name: Checkout
         if: ${{ ! startsWith(github.event_name, 'pull_request') }}
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
       -
         if: startsWith(github.event_name, 'pull_request')
         name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
           ref: ${{ github.event.pull_request.head.sha }}
@@ -82,7 +82,7 @@ jobs:
         uses: docker/setup-qemu-action@v3
       -
         name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
         with:
           driver-opts: image=moby/buildkit:master
       -
