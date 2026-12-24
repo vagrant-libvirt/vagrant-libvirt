@@ -529,7 +529,7 @@ Vagrant.configure("2") do |config|
 end
 ```
 
-Read the libvirt documentaiton to understand what OVMF is and how to use it.
+Read the libvirt documentation to understand what OVMF is and how to use it.
 
 Next, you'll want to call the following methods:
 ```ruby
