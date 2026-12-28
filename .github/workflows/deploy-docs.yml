@@ -27,7 +27,7 @@ jobs:
           extra-config: ${{ inputs.extra-config }}
 
       - name: Deploy 🚀
-        uses: JamesIves/github-pages-deploy-action@v4.4.3
+        uses: JamesIves/github-pages-deploy-action@v4.9.0
         with:
           branch: gh-pages
           folder: build
